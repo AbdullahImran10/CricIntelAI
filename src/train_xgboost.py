@@ -30,7 +30,21 @@ model = XGBClassifier(
 # Train
 print("\n========== XGBOOST TRAINING ==========")
 
-model.fit(X_train, y_train)
+# Mirror training data
+X_train_mirrored = -X_train
+y_train_mirrored = 1 - y_train
+
+X_train_augmented = pd.concat(
+    [X_train, X_train_mirrored],
+    ignore_index=True
+)
+
+y_train_augmented = pd.concat(
+    [y_train, y_train_mirrored],
+    ignore_index=True
+)
+
+model.fit(X_train_augmented, y_train_augmented)
 
 print("XGBoost trained successfully!")
 

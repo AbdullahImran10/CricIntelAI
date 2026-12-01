@@ -25,10 +25,24 @@ model = RandomForestClassifier(
     class_weight="balanced"
 )
 
+# Mirror training data for team-order consistency
+X_train_mirrored = -X_train
+y_train_mirrored = 1 - y_train
+
+X_train_augmented = pd.concat(
+    [X_train, X_train_mirrored],
+    ignore_index=True
+)
+
+y_train_augmented = pd.concat(
+    [y_train, y_train_mirrored],
+    ignore_index=True
+)
+
 # Train
 print("\n========== RANDOM FOREST TRAINING ==========")
 
-model.fit(X_train, y_train)
+model.fit(X_train_augmented, y_train_augmented)
 
 print("Random Forest trained successfully!")
 

@@ -18,3 +18,8 @@ data/processed/
 
 # IDE
 .vscode/
+
+# SQLite memory database
+data/*.sqlite
+data/*.sqlite-shm
+data/*.sqlite-wal

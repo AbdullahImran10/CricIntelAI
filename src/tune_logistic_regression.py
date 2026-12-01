@@ -44,12 +44,38 @@ print(grid_search.best_params_)
 print("\nBest cross-validation accuracy:")
 print(round(grid_search.best_score_ * 100, 2), "%")
 
-# Save best model
-best_model = grid_search.best_estimator_
+# Get best parameters
+best_params = grid_search.best_params_
 
+# Mirror training data
+X_train_mirrored = -X_train
+y_train_mirrored = 1 - y_train
+
+X_train_augmented = pd.concat(
+    [X_train, X_train_mirrored],
+    ignore_index=True
+)
+
+y_train_augmented = pd.concat(
+    [y_train, y_train_mirrored],
+    ignore_index=True
+)
+
+# Retrain best configuration on augmented data
+best_model = LogisticRegression(
+    max_iter=2000,
+    **best_params
+)
+
+best_model.fit(
+    X_train_augmented,
+    y_train_augmented
+)
+
+# Save
 joblib.dump(
     best_model,
     "models/best_logistic_regression.pkl"
 )
 
-print("\nBest model saved successfully!")
+print("\nBest model retrained and saved successfully!")
